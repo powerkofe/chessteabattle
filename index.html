@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chess Tea Party</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#F9A8D4;--pink-light:#FDE8F0;--pink-dark:#EC4899;--lavender:#C4B5FD;--lavender-light:#EDE9FE;--mint:#6EE7B7;--mint-light:#D1FAE5;--peach:#FDBA74;--peach-light:#FFF3E0;--cream:#FFFBF0;--brown:#92400E;--brown-light:#D97706;--warm-white:#FFF9F0;--board-light:#FFF0E6;--board-dark:#F9C8B8;--highlight:rgba(253,186,116,0.6);--valid-move:rgba(110,231,183,0.5);--enemy-hl:rgba(196,181,253,0.6);--shadow:0 4px 20px rgba(146,64,14,0.1);--shadow-lg:0 8px 40px rgba(146,64,14,0.15)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Fredoka',sans-serif;background:var(--cream);min-height:100vh;overflow-x:hidden;color:var(--brown)}
+body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background:radial-gradient(circle at 10% 20%,rgba(249,168,212,0.15) 0%,transparent 50%),radial-gradient(circle at 90% 80%,rgba(196,181,253,0.15) 0%,transparent 50%),radial-gradient(circle at 50% 50%,rgba(110,231,183,0.08) 0%,transparent 60%);pointer-events:none;z-index:0}
+.app{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:20px}
+.header{text-align:center;margin-bottom:20px}
+.header h1{font-size:2.8rem;font-weight:700;background:linear-gradient(135deg,var(--pink-dark),var(--lavender),var(--brown-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-1px;margin-bottom:4px}
+.header h1 .e{-webkit-text-fill-color:initial;font-size:2.4rem}
+.header p{font-family:'Gaegu',cursive;font-size:1.3rem;color:var(--brown-light)}
+.gl{display:flex;gap:24px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+.sp{width:260px;display:flex;flex-direction:column;gap:16px}
+.card{background:#fff;border-radius:20px;padding:20px;box-shadow:var(--shadow);border:2px solid var(--pink-light);position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--pink),var(--lavender),var(--mint))}
+.card h3{font-size:1.1rem;margin-bottom:10px;color:var(--brown);display:flex;align-items:center;gap:8px}
+.sr{display:flex;gap:10px;margin-bottom:8px}
+.sb{flex:1;background:var(--pink-light);border-radius:14px;padding:10px;text-align:center}
+.sb.g{background:var(--mint-light)}.sb.p{background:var(--lavender-light)}
+.sb .n{font-size:1.8rem;font-weight:700;color:var(--brown);line-height:1}
+.sb .l{font-size:.7rem;font-weight:500;color:var(--brown-light);text-transform:uppercase;letter-spacing:.5px}
+.mt{font-family:'Gaegu',cursive;font-size:1.15rem;line-height:1.4;color:var(--brown);min-height:50px}
+.hb{background:var(--peach-light);border-radius:14px;padding:12px;font-family:'Gaegu',cursive;font-size:1.05rem;line-height:1.4;color:var(--brown)}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gi{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--warm-white);border-radius:10px;font-size:.8rem;cursor:pointer;transition:all .2s;border:2px solid transparent}
+.gi:hover{border-color:var(--pink);transform:scale(1.03)}
+.gi.active{border-color:var(--pink-dark);background:var(--pink-light)}
+.gi .pi{font-size:1.4rem;line-height:1}.gi .pl{font-weight:500;color:var(--brown)}
+.sd{display:flex;gap:6px;justify-content:center;margin:10px 0}
+.star{font-size:2.5rem;transition:all .3s;filter:grayscale(1) opacity(0.3)}
+.star.earned{filter:none;animation:starPop .4s ease-out}
+.star.earned:nth-child(2){animation-delay:.15s}.star.earned:nth-child(3){animation-delay:.3s}
+.st{text-align:center;font-size:.8rem;color:var(--brown-light);margin-top:4px;padding:6px;background:var(--warm-white);border-radius:10px}
+.ti{text-align:center;padding:8px 16px;border-radius:12px;font-weight:600;font-size:.95rem;margin-bottom:8px}
+.ti.pt{background:var(--mint-light);color:#065F46}.ti.et{background:var(--lavender-light);color:#5B21B6}
+.sv{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:8px}
+.sv .tm{text-align:center;padding:8px 16px;border-radius:12px;font-weight:700;font-size:1.4rem;min-width:70px}
+.sv .wt{background:var(--mint-light);color:#065F46}.sv .bt{background:var(--lavender-light);color:#5B21B6}
+.sv .vs{font-size:1rem;color:var(--brown-light);font-weight:600}
+.tl{font-size:.65rem;text-transform:uppercase;letter-spacing:.5px;opacity:.7}
+.bw{position:relative;background:#fff;border-radius:24px;padding:16px;box-shadow:var(--shadow-lg);border:3px solid var(--pink-light)}
+.cl{display:grid;grid-template-columns:repeat(8,1fr);margin-bottom:4px;padding:0 2px}
+.cl span{text-align:center;font-size:.75rem;font-weight:600;color:var(--brown-light);opacity:.7}
+.bwr{display:flex;gap:4px}
+.rl{display:flex;flex-direction:column;justify-content:space-around;padding:2px 0}
+.rl span{font-size:.75rem;font-weight:600;color:var(--brown-light);opacity:.7;width:16px;text-align:center}
+.cb{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border-radius:16px;overflow:hidden;width:440px;height:440px;box-shadow:inset 0 0 0 2px rgba(146,64,14,0.1)}
+.cell{position:relative;display:flex;align-items:center;justify-content:center;cursor:default;transition:background .15s,box-shadow .15s;user-select:none}
+.cell.lt{background:var(--board-light)}.cell.dk{background:var(--board-dark)}
+.cell.sel{background:var(--highlight)!important;box-shadow:inset 0 0 0 3px var(--peach)}
+.cell.elm{background:var(--enemy-hl)!important}
+.cell.vm{cursor:pointer}
+.cell.vm::after{content:'';position:absolute;width:16px;height:16px;background:var(--valid-move);border-radius:50%;border:2px solid rgba(16,185,129,0.4);animation:pulse 1.5s ease-in-out infinite}
+.cell.ht.vm::after{width:90%;height:90%;border-radius:8px;background:rgba(249,168,212,0.3);border:2px solid var(--pink)}
+.cell.tt{animation:teacupGlow 2s ease-in-out infinite}
+.cell .pc{font-size:2.4rem;line-height:1;z-index:2;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.15));transition:transform .2s}
+.cell .pc.bp{filter:drop-shadow(0 2px 3px rgba(0,0,0,0.3))}
+.cell:hover .pc{transform:scale(1.1)}.cell.sel .pc{transform:scale(1.15)}
+.cell .tc{position:absolute;font-size:1.3rem;bottom:2px;right:2px;z-index:1;animation:steam 3s ease-in-out infinite;filter:drop-shadow(0 1px 2px rgba(249,168,212,0.5))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 24px;border:none;border-radius:14px;font-family:'Fredoka',sans-serif;font-size:1rem;font-weight:600;cursor:pointer;transition:all .2s;box-shadow:0 3px 10px rgba(0,0,0,0.1)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 5px 15px rgba(0,0,0,0.15)}.btn:active{transform:translateY(0)}
+.btn-p{background:linear-gradient(135deg,var(--pink),var(--pink-dark));color:#fff}
+.btn-s{background:#fff;color:var(--brown);border:2px solid var(--pink-light)}
+.btn-m{background:linear-gradient(135deg,var(--mint),#34D399);color:#fff}
+.btn-v{background:linear-gradient(135deg,var(--lavender),#8B5CF6);color:#fff}
+.btn-sm{padding:8px 16px;font-size:.85rem;border-radius:10px}
+.br{display:flex;gap:10px;flex-wrap:wrap}
+.ls{display:flex;gap:8px}
+.lb{flex:1;padding:8px;border:2px solid var(--pink-light);border-radius:12px;background:#fff;font-family:'Fredoka',sans-serif;font-size:.8rem;font-weight:600;color:var(--brown);cursor:pointer;transition:all .2s;text-align:center}
+.lb:hover{border-color:var(--pink)}.lb.act{background:var(--pink);color:#fff;border-color:var(--pink-dark)}
+.ov{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(255,251,240,0.92);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;z-index:100;animation:fadeIn .3s}
+.oc{background:#fff;border-radius:28px;padding:40px;text-align:center;box-shadow:var(--shadow-lg);border:3px solid var(--pink);max-width:420px;width:90%;animation:bounceIn .5s ease-out}
+.oc .em{font-size:4rem;margin-bottom:12px}.oc h2{font-size:1.8rem;color:var(--pink-dark);margin-bottom:8px}
+.oc p{font-family:'Gaegu',cursive;font-size:1.2rem;color:var(--brown);margin-bottom:12px}
+.oc .sub{font-size:.95rem;color:var(--brown-light);margin-bottom:16px}
+.ws{position:fixed;top:0;left:0;right:0;bottom:0;background:var(--cream);display:flex;align-items:center;justify-content:center;z-index:200}
+.wc{background:#fff;border-radius:28px;padding:48px;text-align:center;box-shadow:var(--shadow-lg);border:3px solid var(--pink-light);max-width:520px;width:90%;animation:scaleIn .6s ease-out}
+.wc .be{font-size:5rem;margin-bottom:16px;display:block;animation:wobble 2s ease-in-out infinite}
+.wc h1{font-size:2.2rem;background:linear-gradient(135deg,var(--pink-dark),var(--lavender));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:12px}
+.wc p{font-family:'Gaegu',cursive;font-size:1.25rem;color:var(--brown);margin-bottom:20px;line-height:1.5}
+.wc .su{font-family:'Fredoka',sans-serif;font-size:.9rem;color:var(--brown-light);margin-bottom:16px}
+.mc{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;justify-content:center}
+.md{flex:1;min-width:200px;padding:20px 16px;border:3px solid var(--pink-light);border-radius:18px;background:#fff;cursor:pointer;transition:all .2s;text-align:center}
+.md:hover{border-color:var(--pink);transform:translateY(-3px);box-shadow:var(--shadow)}
+.md.sel{border-color:var(--pink-dark);background:var(--pink-light)}
+.md .me{font-size:2.5rem;display:block;margin-bottom:8px}
+.tea-icon{display:inline-block;width:1em;height:1em;vertical-align:middle}
+.tea-icon-lg{width:2.5rem;height:2.5rem;display:block;margin:0 auto 8px}
+.md .mn{font-weight:700;font-size:1.1rem;color:var(--brown)}
+.md .mdesc{font-family:'Gaegu',cursive;font-size:.95rem;color:var(--brown-light);margin-top:4px}
+.cp{position:fixed;width:10px;height:10px;border-radius:2px;z-index:101;pointer-events:none;animation:confettiFall 3s ease-out forwards}
+.fd{position:fixed;font-size:2rem;opacity:.15;pointer-events:none;z-index:0;animation:floatAround 20s ease-in-out infinite}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+@keyframes bounceIn{0%{transform:scale(.5);opacity:0}60%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+@keyframes wobble{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.2);opacity:1}}
+@keyframes teacupGlow{0%,100%{box-shadow:inset 0 0 10px rgba(249,168,212,0.2)}50%{box-shadow:inset 0 0 20px rgba(249,168,212,0.4)}}
+@keyframes steam{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes starPop{0%{transform:scale(0)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
+@keyframes confettiFall{0%{transform:translateY(-100px) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+@keyframes floatAround{0%,100%{transform:translate(0,0) rotate(0deg)}25%{transform:translate(30px,-20px) rotate(5deg)}50%{transform:translate(-20px,20px) rotate(-5deg)}75%{transform:translate(10px,-30px) rotate(3deg)}}
+@media(max-width:900px){.gl{flex-direction:column;align-items:center}.sp{width:100%;max-width:440px}.cb{width:340px;height:340px}.cell .pc{font-size:1.8rem}.header h1{font-size:2rem}.sp:last-child{order:-1}}
+@media(max-width:400px){.cb{width:290px;height:290px}.cell .pc{font-size:1.5rem}.app{padding:10px}}
+</style>
+</head>
+<body>
+<div class="fd" style="top:10%;left:5%">☕</div>
+<div class="fd" style="top:70%;left:90%;animation-delay:-5s">🍵</div>
+<div class="fd" style="top:30%;left:85%;animation-delay:-10s">🧁</div>
+<div class="fd" style="top:80%;left:10%;animation-delay:-15s">♟️</div>
+<div class="app" id="app"></div>
+<script>
+const P={K:{name:'King',w:'♔',b:'♚'},Q:{name:'Queen',w:'♕',b:'♛'},R:{name:'Rook',w:'♖',b:'♜'},B:{name:'Bishop',w:'♗',b:'♝'},N:{name:'Knight',w:'♘',b:'♞'},P:{name:'Pawn',w:'♙',b:'♟'}};
+const TIPS={K:"The King moves one square in any direction — carefully, like a proper host!",Q:"The Queen moves any number of squares in any direction — she's the life of the party!",R:"The Rook slides in straight lines — up, down, left, or right. Very orderly!",B:"The Bishop glides diagonally — always staying on the same color!",N:"The Knight hops in an L-shape — 2 squares then 1 to the side. The only jumper!",P:"The Pawn moves forward 1 square (2 from start). It captures diagonally!"};
+const CO=['a','b','c','d','e','f','g','h'];
+const sq=(r,c)=>CO[c]+(8-r);
+function eb(){return Array.from({length:8},()=>Array.from({length:8},()=>({})))}
+function gvm(t,row,col,bd,clr){
+  const m=[];const ib=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
+  const ie=(r,c)=>!bd[r][c]?.piece;const ise=(r,c)=>bd[r][c]?.piece&&bd[r][c].color!==clr;
+  const cl=(r,c)=>ie(r,c)||ise(r,c);
+  const al=(dr,dc)=>{let r=row+dr,c=col+dc;while(ib(r,c)){if(ie(r,c))m.push([r,c]);else{if(ise(r,c))m.push([r,c]);break}r+=dr;c+=dc}};
+  const d=clr==='white'?-1:1;
+  switch(t){
+    case'K':for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if((dr||dc)&&ib(row+dr,col+dc)&&cl(row+dr,col+dc))m.push([row+dr,col+dc]);break;
+    case'Q':[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([a,b])=>al(a,b));break;
+    case'R':[[-1,0],[1,0],[0,-1],[0,1]].forEach(([a,b])=>al(a,b));break;
+    case'B':[[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([a,b])=>al(a,b));break;
+    case'N':[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]].forEach(([dr,dc])=>{if(ib(row+dr,col+dc)&&cl(row+dr,col+dc))m.push([row+dr,col+dc])});break;
+    case'P':if(ib(row+d,col)&&ie(row+d,col)){m.push([row+d,col]);const sr=clr==='white'?6:1;if(row===sr&&ie(row+2*d,col))m.push([row+2*d,col])}[-1,1].forEach(dc=>{if(ib(row+d,col+dc)&&(ise(row+d,col+dc)||bd[row+d][col+dc]?.teacup))m.push([row+d,col+dc])});break;
+  }return m;
+}
+function bfs(t,sr,sc,tr,tc,clr){
+  const v=new Set();const q=[[sr,sc,0]];v.add(sr*8+sc);
+  while(q.length){const[r,c,d]=q.shift();if(r===tr&&c===tc)return d;
+  const tb=eb();tb[r][c]={piece:t,color:clr};const ms=gvm(t,r,c,tb,clr);
+  for(const[nr,nc]of ms){const k=nr*8+nc;if(!v.has(k)){v.add(k);q.push([nr,nc,d+1])}}}return 99;
+}
+const TEAPOT='<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M20 16c0-2 1-4 4-5s8-1 12 0 5 3 5 5M16 28c0 10 4 18 16 18s16-8 16-18c0-4-1-7-2-9H18c-1 2-2 5-2 9z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 26c4 0 8 2 8 6s-4 6-8 6" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M24 12c0-4 2-8 8-8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/><path d="M14 50h36" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M8 19h48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>';
+function teaIcon(cls){return `<span class="${cls||'tea-icon'}" style="color:currentColor">${TEAPOT}</span>`}
+let S={screen:'welcome',mode:'deliver',level:1,board:eb(),sel:null,vm:[],td:0,tm:0,rt:0,rd:0,om:0,msg:'',tip:'',gp:null,pt:true,ps:0,es:0,ttf:0,elm:null,fro:false,savedBoard:null,savedMsg:'',savedOm:0,savedRt:0};
+let selMode='deliver';
+function cloneBoard(b){return b.map(row=>row.map(cell=>({...cell})))}
+function retryPuzzle(){S.screen='playing';S.board=cloneBoard(S.savedBoard);S.sel=null;S.vm=[];S.tm=0;S.rd=0;S.rt=S.savedRt;S.om=S.savedOm;S.msg=S.savedMsg;S.tip='';S.gp=null;fullRender();}
+function genDeliver(){
+  const b=eb();const lv=S.level;let tc=0;
+  if(lv===1){const ts=['R','B','K'];const t=ts[~~(Math.random()*ts.length)];const pr=2+~~(Math.random()*4),pc=1+~~(Math.random()*6);
+    b[pr][pc]={piece:t,color:'white'};tc=2;const vm=gvm(t,pr,pc,b,'white').sort(()=>Math.random()-.5);
+    let pl=0;for(const[r,c]of vm){if(pl>=tc)break;b[r][c]={teacup:true};pl++}tc=pl;
+  }else if(lv===2){const ts=['R','B','N','Q'];const t1=ts[~~(Math.random()*ts.length)],t2=ts[~~(Math.random()*ts.length)];
+    const p1=[~~(Math.random()*4)+2,~~(Math.random()*4)],p2=[~~(Math.random()*4)+2,4+~~(Math.random()*4)];
+    b[p1[0]][p1[1]]={piece:t1,color:'white'};b[p2[0]][p2[1]]={piece:t2,color:'white'};tc=3;
+    const av=[...gvm(t1,p1[0],p1[1],b,'white'),...gvm(t2,p2[0],p2[1],b,'white')];
+    const u=[],se=new Set();av.forEach(([r,c])=>{const k=r*8+c;if(!se.has(k)&&!b[r][c].piece){se.add(k);u.push([r,c])}});
+    u.sort(()=>Math.random()-.5);let pl=0;for(const[r,c]of u){if(pl>=tc)break;b[r][c]={teacup:true};pl++}tc=pl;
+  }else{const ts=['K','Q','R','B','N','P'].sort(()=>Math.random()-.5).slice(0,3);const pos=[[5,1],[4,4],[6,6]];
+    ts.forEach((t,i)=>{b[pos[i][0]][pos[i][1]]={piece:t,color:'white'}});tc=4;
+    const av=[];ts.forEach((t,i)=>{av.push(...gvm(t,pos[i][0],pos[i][1],b,'white'))});
+    const u=[],se=new Set();av.forEach(([r,c])=>{const k=r*8+c;if(!se.has(k)&&!b[r][c].piece){se.add(k);u.push([r,c])}});
+    u.sort(()=>Math.random()-.5);let pl=0;for(const[r,c]of u){if(pl>=tc)break;b[r][c]={teacup:true};pl++}tc=pl;
+  }
+  const tp=[],pp=[];
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){if(b[r][c].teacup)tp.push([r,c]);if(b[r][c].piece)pp.push([r,c,b[r][c].piece])}
+  // Precompute BFS distances from every relevant square to every teacup
+  // For optimal, we need to consider: after a piece delivers to teacup A, it's now AT teacup A
+  // and can then go to teacup B from there. We also need piece-to-piece assignment.
+  // Build distance cache: dist from any (row,col) with pieceType to any teacup
+  const distCache={};
+  function cachedBfs(pt,sr,sc,tr,tc){
+    const key=`${pt},${sr},${sc},${tr},${tc}`;
+    if(distCache[key]!==undefined)return distCache[key];
+    const d=bfs(pt,sr,sc,tr,tc,'white');distCache[key]=d;return d;
+  }
+  // Also need distances between teacups (for sequential delivery by same piece)
+  // Try all possible assignments of teacups to pieces, and for each piece's assigned teacups,
+  // try all orderings. Since max 4 teacups and 3 pieces, this is very tractable.
+  function permutations(arr){
+    if(arr.length<=1)return[arr];
+    const res=[];
+    for(let i=0;i<arr.length;i++){
+      const rest=[...arr.slice(0,i),...arr.slice(i+1)];
+      for(const p of permutations(rest))res.push([arr[i],...p]);
+    }return res;
+  }
+  // Cost for a single piece starting at (sr,sc) delivering teacups in given order
+  function seqCost(pt,sr,sc,teaList){
+    let cost=0,cr=sr,cc=sc;
+    for(const[tr,tc]of teaList){cost+=cachedBfs(pt,cr,cc,tr,tc);cr=tr;cc=tc;}
+    return cost;
+  }
+  // Try all ways to assign teacups to pieces, find minimum total moves
+  function solveOptimal(pieces,teas){
+    if(teas.length===0)return 0;
+    if(pieces.length===1){
+      // Single piece: try all orderings of teas
+      const[pr,pc,pt]=pieces[0];let best=999;
+      for(const perm of permutations(teas))best=Math.min(best,seqCost(pt,pr,pc,perm));
+      return best;
+    }
+    // Multiple pieces: try all partitions of teas among pieces
+    // Generate all ways to assign each tea to a piece
+    let best=999;
+    function tryAssign(idx,buckets){
+      if(idx===teas.length){
+        let total=0;
+        for(let i=0;i<pieces.length;i++){
+          if(buckets[i].length===0)continue;
+          const[pr,pc,pt]=pieces[i];let bst=999;
+          for(const perm of permutations(buckets[i]))bst=Math.min(bst,seqCost(pt,pr,pc,perm));
+          total+=bst;
+        }
+        best=Math.min(best,total);return;
+      }
+      for(let p=0;p<pieces.length;p++){
+        buckets[p].push(teas[idx]);
+        tryAssign(idx+1,buckets);
+        buckets[p].pop();
+      }
+    }
+    tryAssign(0,pieces.map(()=>[]));
+    return best;
+  }
+  const opt=solveOptimal(pp,tp);
+  const pcs=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(b[r][c].piece)pcs.push(P[b[r][c].piece].name);
+  S.board=b;S.sel=null;S.vm=[];S.rt=tc;S.rd=0;S.om=opt;
+  S.msg=`The ${pcs.join(' and ')} arrived! Deliver ${tc} cup${tc>1?'s':''} of tea! ${teaIcon()}`;S.tip='';S.gp=null;
+  S.savedBoard=cloneBoard(b);S.savedMsg=S.msg;S.savedOm=opt;S.savedRt=tc;
+}
+function genFight(){
+  const b=eb();const lv=S.level;
+  const wt=lv===1?['R']:lv===2?['R','N']:['Q','N','B'];const bt=lv===1?['R']:lv===2?['R','N']:['Q','N','B'];
+  wt.forEach((t,i)=>{const r=5+~~(Math.random()*2),c=Math.min(7,i*3+~~(Math.random()*2));b[r][c]={piece:t,color:'white'}});
+  bt.forEach((t,i)=>{const r=1+~~(Math.random()*2),c=Math.min(7,i*3+~~(Math.random()*2));b[r][c]={piece:t,color:'black'}});
+  const tc=lv===1?3:lv===2?5:7;const sp=[];
+  for(let r=2;r<=5;r++)for(let c=0;c<8;c++)if(!b[r][c].piece)sp.push([r,c]);
+  sp.sort(()=>Math.random()-.5);let pl=0;for(const[r,c]of sp){if(pl>=tc)break;b[r][c]={teacup:true};pl++}
+  S.board=b;S.sel=null;S.vm=[];S.pt=true;S.ps=0;S.es=0;S.ttf=pl;S.rt=pl;S.rd=0;S.elm=null;S.fro=false;
+  S.msg='Tea Fight! Race to collect more teacups than the purple team! ⚔️☕';S.tip='';S.gp=null;
+}
+function stars(m,o){if(o<=0)return 3;if(m<=o)return 3;if(m<=o+2)return 2;return 1}
+function enemyMove(){
+  if(S.fro)return;const bks=[];
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(S.board[r][c].piece&&S.board[r][c].color==='black')bks.push({r,c,type:S.board[r][c].piece});
+  if(!bks.length){S.pt=true;updateUI();return}
+  let best=null,bsc=-999;
+  bks.forEach(bp=>{const ms=gvm(bp.type,bp.r,bp.c,S.board,'black');
+    ms.forEach(([mr,mc])=>{let sc=Math.random()*.5;if(S.board[mr][mc].teacup)sc+=100;
+      for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(S.board[r][c].teacup)sc+=(14-Math.abs(mr-r)-Math.abs(mc-c))*.5;
+      if(sc>bsc){bsc=sc;best={from:bp,to:[mr,mc]}}})});
+  if(best){const{from,to}=best;const[tr,tc]=to;const gt=S.board[tr][tc].teacup;
+    S.board[from.r][from.c]={};S.board[tr][tc]={piece:from.type,color:'black'};S.elm=[tr,tc];
+    if(gt){S.es++;S.rd++;S.msg=`Purple team's ${P[from.type].name} grabbed a teacup! 😈☕`}
+    else S.msg=`Purple team's ${P[from.type].name} moved to ${sq(tr,tc)}.`}
+  chkEnd();S.pt=true;if(S.fro){fullRender()}else{updateUI()}
+}
+function chkEnd(){let rem=0;for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(S.board[r][c].teacup)rem++;if(rem===0){S.fro=true;S.screen='fight-end'}}
+function cellClick(row,col){
+  if(S.screen!=='playing')return;if(S.mode==='fight'&&!S.pt)return;
+  if(S.sel&&S.vm.some(([r,c])=>r===row&&c===col)){
+    const{row:fr,col:fc,type}=S.sel;const gt=S.board[row][col].teacup;
+    S.board[fr][fc]={};S.board[row][col]={piece:type,color:'white'};S.tm++;
+    if(gt){if(S.mode==='fight'){S.ps++;S.rd++;S.msg=`Your ${P[type].name} grabbed a teacup! ☕✨`}
+      else{S.td++;S.rd++;S.msg=`${P[type].name} delivered tea to ${sq(row,col)}! ☕✨`}}
+    else S.msg=`${P[type].name} moved to ${sq(row,col)}.`;
+    S.sel=null;S.vm=[];
+    if(S.mode==='deliver'&&S.rd>=S.rt){S.screen='celebration';fullRender();return}
+    if(S.mode==='fight'){chkEnd();if(S.fro){fullRender();return}S.pt=false;updateUI();setTimeout(enemyMove,600);return}
+    updateUI();return;
+  }
+  if(S.board[row][col].piece&&S.board[row][col].color==='white'){
+    S.sel={row,col,type:S.board[row][col].piece};S.vm=gvm(S.board[row][col].piece,row,col,S.board,'white');
+    S.tip=TIPS[S.board[row][col].piece];S.gp=S.board[row][col].piece;updateUI();return;
+  }
+  S.sel=null;S.vm=[];updateUI();
+}
+function updateUI(){
+  const cells=document.querySelectorAll('.cell');if(cells.length!==64){fullRender();return}
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    const i=r*8+c,cell=cells[i],il=(r+c)%2===0;
+    const is=S.sel&&S.sel.row===r&&S.sel.col===c;
+    const iv=S.vm.some(([mr,mc])=>mr===r&&mc===c);
+    const ht=S.board[r][c].teacup&&!S.board[r][c].piece;
+    const ie=S.mode==='fight'&&S.elm&&S.elm[0]===r&&S.elm[1]===c;
+    let cls='cell '+(il?'lt':'dk');if(is)cls+=' sel';if(iv)cls+=' vm';if(ht)cls+=' tt';if(iv&&S.board[r][c].teacup)cls+=' ht';if(ie)cls+=' elm';
+    cell.className=cls;
+    let h='';if(S.board[r][c].piece){const p=P[S.board[r][c].piece];const sy=S.board[r][c].color==='black'?p.b:p.w;
+      h+=`<span class="pc${S.board[r][c].color==='black'?' bp':''}">${sy}</span>`}
+    if(ht)h+=`<span class="tc">☕</span>`;cell.innerHTML=h;
+  }
+  const $=id=>document.getElementById(id);
+  if($('msg'))$('msg').innerHTML=S.msg;
+  if($('tc'))$('tc').style.display=S.tip?'block':'none';
+  if($('tt'))$('tt').textContent=S.tip;
+  if(S.mode==='deliver'){
+    if($('sd'))$('sd').textContent=S.td;if($('sr'))$('sr').textContent=S.rt-S.rd;if($('sm'))$('sm').textContent=S.tm;
+    const st=stars(S.tm,S.om);if($('sp'))$('sp').innerHTML=`${S.tm}/${S.om} moves — ${'⭐'.repeat(st)}${'☆'.repeat(3-st)}`;
+  }
+  if(S.mode==='fight'){
+    if($('ps'))$('ps').textContent=S.ps;if($('ess'))$('ess').textContent=S.es;
+    if($('tl'))$('tl').textContent=S.rt-S.ps-S.es;
+    if($('ti')){$('ti').className='ti '+(S.pt?'pt':'et');$('ti').textContent=S.pt?'🟢 Your Turn!':'🟣 Purple Team Thinking...';}
+  }
+  document.querySelectorAll('.gi').forEach(g=>g.classList.toggle('active',S.gp===g.dataset.p));
+}
+function startGame(m,l){S.screen='playing';S.mode=m;S.level=l||1;S.td=0;S.tm=0;S.ps=0;S.es=0;
+  if(m==='deliver')genDeliver();else genFight();fullRender();}
+function nextRound(){S.screen='playing';if(S.mode==='deliver')genDeliver();else genFight();fullRender();}
+function newGame(){S.td=0;S.tm=0;S.ps=0;S.es=0;nextRound();}
+function setLevel(l){S.level=l;newGame();}
+function showGuide(pt){S.gp=S.gp===pt?null:pt;S.tip=S.gp?TIPS[S.gp]:'';updateUI();}
+function goHome(){S.screen='welcome';fullRender();}
+function selModeUI(m){selMode=m;document.querySelectorAll('.md').forEach(x=>x.classList.toggle('sel',x.dataset.m===m));}
+function confetti(){const cs=['#F9A8D4','#C4B5FD','#6EE7B7','#FDBA74','#FCD34D','#F87171'];
+  for(let i=0;i<40;i++){const e=document.createElement('div');e.className='cp';e.style.left=Math.random()*100+'%';
+    e.style.background=cs[~~(Math.random()*cs.length)];e.style.animationDelay=Math.random()*.5+'s';
+    e.style.animationDuration=(2+Math.random()*2)+'s';e.style.width=(6+Math.random()*8)+'px';
+    e.style.height=(6+Math.random()*8)+'px';e.style.borderRadius=Math.random()>.5?'50%':'2px';
+    document.body.appendChild(e);setTimeout(()=>e.remove(),4000)}}
+function boardHTML(){
+  let h='';for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    const il=(r+c)%2===0,is=S.sel&&S.sel.row===r&&S.sel.col===c;
+    const iv=S.vm.some(([mr,mc])=>mr===r&&mc===c);const ht=S.board[r][c].teacup&&!S.board[r][c].piece;
+    const ie=S.mode==='fight'&&S.elm&&S.elm[0]===r&&S.elm[1]===c;
+    let cls='cell '+(il?'lt':'dk');if(is)cls+=' sel';if(iv)cls+=' vm';if(ht)cls+=' tt';if(iv&&S.board[r][c].teacup)cls+=' ht';if(ie)cls+=' elm';
+    let inner='';if(S.board[r][c].piece){const p=P[S.board[r][c].piece];const sy=S.board[r][c].color==='black'?p.b:p.w;
+      inner+=`<span class="pc${S.board[r][c].color==='black'?' bp':''}">${sy}</span>`}
+    if(ht)inner+=`<span class="tc">☕</span>`;
+    h+=`<div class="${cls}" onclick="cellClick(${r},${c})">${inner}</div>`;
+  }return h;
+}
+function guideHTML(){return Object.entries(P).map(([k,p])=>`<div class="gi ${S.gp===k?'active':''}" data-p="${k}" onclick="showGuide('${k}')"><span class="pi">${p.w}</span><span class="pl">${p.name}</span></div>`).join('');}
+function fullRender(){
+  const a=document.getElementById('app');
+  if(S.screen==='welcome'){
+    a.innerHTML=`<div class="ws"><div class="wc"><span class="be">☕♟️</span><h1>Chess Tea Party</h1>
+      <p>The chess pieces are hosting a tea party! Learn how each piece moves while having fun!</p>
+      <div class="su">Choose your game mode</div>
+      <div class="mc"><div class="md ${selMode==='deliver'?'sel':''}" data-m="deliver" onclick="selModeUI('deliver')">
+        ${teaIcon('tea-icon-lg')}<div class="mn">Tea Delivery</div><div class="mdesc">Deliver teacups to earn stars!</div></div>
+        <div class="md ${selMode==='fight'?'sel':''}" data-m="fight" onclick="selModeUI('fight')">
+        <span class="me">⚔️</span><div class="mn">Tea Fight</div><div class="mdesc">Race the purple team for tea!</div></div></div>
+      <div class="su">Pick a difficulty</div>
+      <div class="br" style="justify-content:center">
+        <button class="btn btn-p" onclick="startGame(selMode,1)">🌸 Easy</button>
+        <button class="btn btn-m" onclick="startGame(selMode,2)">🌿 Medium</button>
+        <button class="btn btn-v" onclick="startGame(selMode,3)">⭐ Challenge</button>
+      </div></div></div>`;return;
+  }
+  const colL=CO.map(l=>`<span>${l}</span>`).join('');
+  const rowL=Array.from({length:8},(_,i)=>`<span>${8-i}</span>`).join('');
+  let leftP='';
+  if(S.mode==='deliver'){
+    const rem=S.rt-S.rd,st=stars(S.tm,S.om);
+    leftP=`<div class="card"><h3>📊 Tea Party Stats</h3><div class="sr">
+      <div class="sb"><div class="n" id="sd">${S.td}</div><div class="l">Delivered</div></div>
+      <div class="sb g"><div class="n" id="sr">${rem}</div><div class="l">Remaining</div></div>
+      <div class="sb p"><div class="n" id="sm">${S.tm}</div><div class="l">Moves</div></div></div>
+      <div class="st" id="sp">${S.tm}/${S.om} moves — ${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div>
+      <div style="margin-top:8px"><div class="ls">
+        <div class="lb ${S.level===1?'act':''}" onclick="setLevel(1)">🌸 Easy</div>
+        <div class="lb ${S.level===2?'act':''}" onclick="setLevel(2)">🌿 Med</div>
+        <div class="lb ${S.level===3?'act':''}" onclick="setLevel(3)">⭐ Hard</div></div></div></div>
+      <div class="card"><h3>🍵 Mission</h3><div class="mt" id="msg">${S.msg}</div></div>
+      <div class="card" id="tc" style="display:${S.tip?'block':'none'}"><h3>💡 Piece Tip</h3><div class="hb" id="tt">${S.tip}</div></div>`;
+  }else{
+    const rem=S.rt-S.ps-S.es;
+    leftP=`<div class="card"><h3>⚔️ Tea Fight</h3>
+      <div id="ti" class="ti ${S.pt?'pt':'et'}">${S.pt?'🟢 Your Turn!':'🟣 Purple Team Thinking...'}</div>
+      <div class="sv"><div class="tm wt"><span id="ps">${S.ps}</span><div class="tl">You</div></div>
+        <div class="vs">vs</div><div class="tm bt"><span id="ess">${S.es}</span><div class="tl">Purple</div></div></div>
+      <div class="st">☕ <span id="tl">${rem}</span> teacups remaining</div>
+      <div style="margin-top:8px"><div class="ls">
+        <div class="lb ${S.level===1?'act':''}" onclick="setLevel(1)">🌸 Easy</div>
+        <div class="lb ${S.level===2?'act':''}" onclick="setLevel(2)">🌿 Med</div>
+        <div class="lb ${S.level===3?'act':''}" onclick="setLevel(3)">⭐ Hard</div></div></div></div>
+      <div class="card"><h3>📢 Status</h3><div class="mt" id="msg">${S.msg}</div></div>
+      <div class="card" id="tc" style="display:${S.tip?'block':'none'}"><h3>💡 Piece Tip</h3><div class="hb" id="tt">${S.tip}</div></div>`;
+  }
+  const gameHTML=`<div class="header"><h1><span class="e">☕</span> Chess Tea Party <span class="e">${S.mode==='fight'?'⚔️':'♟️'}</span></h1>
+    <p>${S.mode==='fight'?'Race for the teacups!':'Help the chess pieces deliver tea!'}</p></div>
+    <div class="gl"><div class="sp">${leftP}</div>
+    <div><div class="bw"><div class="cl">${colL}</div><div class="bwr"><div class="rl">${rowL}</div>
+    <div class="cb">${boardHTML()}</div></div></div></div>
+    <div class="sp"><div class="card"><h3>📖 Piece Guide</h3><div class="pg">${guideHTML()}</div></div>
+    <div class="card"><h3>🎯 How to Play</h3><div class="hb">${S.mode==='deliver'?
+      '1. Click a piece to select it<br><br>2. Green dots show valid moves<br><br>3. Move to a ☕ to deliver tea<br><br>4. Fewest moves = ⭐⭐⭐!':
+      '1. Click your white piece to select<br><br>2. Race to grab ☕ teacups<br><br>3. Purple team moves after you<br><br>4. Collect more cups to win!'}</div></div>
+    <div class="br"><button class="btn btn-s btn-sm" onclick="nextRound()">🔀 Skip</button>
+    <button class="btn btn-s btn-sm" onclick="goHome()">🏠 Menu</button></div></div></div>`;
+
+  if(S.screen==='celebration'){
+    setTimeout(confetti,100);const st=stars(S.tm,S.om);
+    a.innerHTML=gameHTML+`<div class="ov"><div class="oc"><div class="em">🎉☕</div><h2>Tea is Served!</h2>
+      <div class="sd"><span class="star ${st>=1?'earned':''}">⭐</span><span class="star ${st>=2?'earned':''}">⭐</span><span class="star ${st>=3?'earned':''}">⭐</span></div>
+      <p>${st===3?'Perfect! Optimal tea delivery! 🌟':st===2?'Great job! Almost perfect! 👏':'Tea delivered! Keep practicing! 💪'}</p>
+      <div class="sub">Delivered ${S.rt} cups in ${S.tm} moves (optimal: ${S.om})</div>
+      <div class="br" style="justify-content:center"><button class="btn btn-p" onclick="retryPuzzle()">🔁 Retry Puzzle</button>
+      <button class="btn btn-m" onclick="nextRound()">☕ Next Round</button>
+      <button class="btn btn-s" onclick="newGame()">🔄 New Game</button></div></div></div>`;return;
+  }
+  if(S.screen==='fight-end'){
+    setTimeout(confetti,100);const w=S.ps>S.es,t=S.ps===S.es;
+    a.innerHTML=gameHTML+`<div class="ov"><div class="oc"><div class="em">${w?'🏆☕':t?'🤝☕':'🧁💜'}</div>
+      <h2>${w?'You Won the Tea Fight!':t?"It's a Tea Tie!":'Oh No, Purple Got More Tea!'}</h2>
+      <div class="sv" style="margin:16px 0"><div class="tm wt">${S.ps}<div class="tl">You</div></div>
+      <div class="vs">vs</div><div class="tm bt">${S.es}<div class="tl">Purple</div></div></div>
+      <p>${w?'You grabbed more teacups! Brilliant strategy! 🌟':t?'Evenly matched! One more try!':'The purple pieces were quick this time! You can outsmart them — give it another go! 💪'}</p>
+      <div class="br" style="justify-content:center"><button class="btn btn-v" onclick="nextRound()">⚔️ Try Again!</button>
+      <button class="btn btn-s" onclick="goHome()">🏠 Menu</button></div></div></div>`;return;
+  }
+  a.innerHTML=gameHTML;
+}
+fullRender();
+</script>
+</body>
+</html>
